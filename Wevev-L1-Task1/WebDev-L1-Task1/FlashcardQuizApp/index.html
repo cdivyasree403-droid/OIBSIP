@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Quiz App - Divya</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;justify-content:center;padding:20px}
+.container{max-width:600px;width:100%;text-align:center;color:white}
+h1{margin:15px 0 5px;font-size:32px}
+p.sub{opacity:.9;margin-bottom:15px}
+.stats{display:flex;gap:10px;justify-content:center;margin:15px 0}
+.stat{background:rgba(255,255,255,.2);padding:10px 18px;border-radius:20px;font-weight:bold}
+.buttons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+button{border:none;cursor:pointer;border-radius:20px;padding:10px 18px;font-weight:bold}
+.cat{background:white;color:#667eea}
+.cat.active{background:#ffcc00;color:black}
+.card{width:100%;height:300px;perspective:1000px;cursor:pointer;margin:auto}
+.inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;box-shadow:0 15px 30px rgba(0,0,0,.3)}
+.front{background:white;color:#333}
+.back{background:#ffcc00;color:#333;transform:rotateY(180deg)}
+.front h2{font-size:28px;margin:10px 0}
+.back h2{font-size:24px}
+.hint{margin-top:15px;font-size:13px;color:#888}
+.controls{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.controls button{background:white;color:#333;font-size:16px}
+#knowBtn{background:#22c55e;color:white}
+#dontBtn{background:#ef4444;color:white}
+.progress{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:20px;overflow:hidden}
+#bar{height:100%;background:#ffcc00;width:0%;transition:.4s}
+footer{margin-top:15px;font-size:13px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧠 Flashcard Quiz</h1>
+<p class="sub">Click the card to flip | Learn - Test - Master</p>
+<div class="stats">
+<div class="stat">Card: <span id="count">1 / 10</span></div>
+<div class="stat">✅ Known: <span id="known">0</span></div>
+<div class="stat">❌ To Learn: <span id="unknown">0</span></div>
+</div>
+<div class="buttons">
+<button class="cat active" onclick="filterCat('All',this)">All</button>
+<button class="cat" onclick="filterCat('HTML',this)">HTML</button>
+<button class="cat" onclick="filterCat('CSS',this)">CSS</button>
+<button class="cat" onclick="filterCat('JS',this)">JavaScript</button>
+</div>
+<div class="card" id="card" onclick="flipCard()">
+<div class="inner">
+<div class="front"><span id="catLabel">HTML</span><h2 id="q">What does HTML stand for?</h2><div class="hint">👆 Click to see Answer</div></div>
+<div class="back"><span>✅ ANSWER</span><h2 id="a">HyperText Markup Language</h2><div class="hint">👆 Click to see Question</div></div>
+</div>
+</div>
+<div class="controls">
+<button onclick="prevCard()">⬅ Prev</button>
+<button id="knowBtn" onclick="mark(true)">✅ I Know</button>
+<button id="dontBtn" onclick="mark(false)">❌ Still Learning</button>
+<button onclick="nextCard()">Next ➡</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<button onclick="shuffle()" style="margin-top:15px;background:#ffcc00">🔀 Shuffle Cards</button>
+<footer>Made by Divya Sree | Oasis Infobyte - Web Development L1 Task 1</footer>
+</div>
+<script>
+let all=[
+{q:"What does HTML stand for?",a:"HyperText Markup Language",c:"HTML"},
+{q:"Which tag creates a link?",a:"<a> tag - Example: <a href='...'>",c:"HTML"},
+{q:"What does CSS stand for?",a:"Cascading Style Sheets",c:"CSS"},
+{q:"Which property changes text color?",a:"color property - Ex: color: red;",c:"CSS"},
+{q:"What does JS stand for?",a:"JavaScript - Programming language for web",c:"JS"},
+{q:"How to print in JS?",a:"console.log('Hello')",c:"JS"},
+{q:"Which tag is for largest heading?",a:"<h1> tag",c:"HTML"},
+{q:"How to make text bold in CSS?",a:"font-weight: bold;",c:"CSS"},
+{q:"What is an Array in JS?",a:"List of values - Ex: [1,2,3]",c:"JS"},
+{q:"Which symbol is used for ID in CSS?",a:"# symbol - Ex: #myId",c:"CSS"},
+];
+let cards=[...all],idx=0,known=0,unknown=0;
+function show(){document.getElementById('card').classList.remove('flipped');let cur=cards[idx];document.getElementById('catLabel').innerText=cur.c;document.getElementById('q').innerText=cur.q;document.getElementById('a').innerText=cur.a;document.getElementById('count').innerText=(idx+1)+" / "+cards.length;document.getElementById('bar').style.width=((idx+1)/cards.length*100)+"%";}
+function flipCard(){document.getElementById('card').classList.toggle('flipped')}
+function nextCard(){idx=(idx+1)%cards.length;show()}
+function prevCard(){idx=(idx-1+cards.length)%cards.length;show()}
+function mark(isKnow){if(isKnow){known++}else{unknown++}document.getElementById('known').innerText=known;document.getElementById('unknown').innerText=unknown;nextCard()}
+function filterCat(cat,btn){document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));btn.classList.add('active');cards=cat==='All'?[...all]:all.filter(x=>x.c===cat);idx=0;show()}
+function shuffle(){cards.sort(()=>Math.random()-0.5);idx=0;show()}
+show();
+</script>
+</body>
+</html>
