@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do App - Divya Sree</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;justify-content:center;padding:20px}
+.container{background:white;width:100%;max-width:500px;border-radius:20px;padding:25px;margin-top:30px;height:fit-content;box-shadow:0 20px 40px rgba(0,0,0,0.3)}
+h1{text-align:center;color:#333;margin-bottom:5px}
+p.subtitle{text-align:center;color:#888;font-size:14px;margin-bottom:20px}
+.input-box{display:flex;gap:10px;margin-bottom:20px}
+.input-box input{flex:1;padding:12px 15px;border:2px solid #eee;border-radius:12px;outline:none;font-size:16px}
+.input-box input:focus{border-color:#667eea}
+.input-box button{background:#667eea;color:white;border:none;padding:12px 20px;border-radius:12px;font-weight:bold;cursor:pointer;font-size:16px}
+.input-box button:hover{background:#764ba2}
+.filters{display:flex;gap:8px;justify-content:center;margin-bottom:15px}
+.filters button{padding:7px 15px;border:none;border-radius:20px;background:#f0f0f0;cursor:pointer}
+.filters button.active{background:#667eea;color:white}
+ul{list-style:none}
+li{background:#f8f9ff;padding:12px 15px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+li.done{opacity:0.6}
+li.done span{text-decoration:line-through}
+li span{flex:1;font-size:16px}
+li button{border:none;padding:6px 10px;border-radius:8px;cursor:pointer}
+.done-btn{background:#d4edda}
+.del-btn{background:#f8d7da}
+.clear{width:100%;margin-top:15px;padding:10px;border:none;background:#ff6b6b;color:white;border-radius:12px;cursor:pointer;font-weight:bold}
+.count{text-align:center;margin-top:10px;color:#888;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>✅ My To-Do List</h1>
+<p class="subtitle">By Divya Sree | OIBSIP Task 2</p>
+<div class="input-box">
+<input type="text" id="taskInput" placeholder="Add new task... e.g. Learn JavaScript">
+<button onclick="addTask()">Add +</button>
+</div>
+<div class="filters">
+<button class="active" onclick="filterTask('all',this)">All</button>
+<button onclick="filterTask('pending',this)">Pending</button>
+<button onclick="filterTask('done',this)">Completed</button>
+</div>
+<ul id="taskList"></ul>
+<p class="count" id="countText">No tasks yet!</p>
+<button class="clear" onclick="clearAll()">Clear All Tasks</button>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('divya_todos') || '[]');
+let currentFilter = 'all';
+function save(){ localStorage.setItem('divya_todos', JSON.stringify(tasks)); }
+function addTask(){
+  let input = document.getElementById('taskInput');
+  let text = input.value.trim();
+  if(text===''){ alert('Please type a task!'); return; }
+  tasks.push({text:text, done:false});
+  input.value=''; save(); render();
+}
+function toggleTask(i){ tasks[i].done = !tasks[i].done; save(); render(); }
+function deleteTask(i){ tasks.splice(i,1); save(); render(); }
+function clearAll(){ tasks=[]; save(); render(); }
+function filterTask(f, btn){
+  currentFilter=f;
+  document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function render(){
+  let list = document.getElementById('taskList');
+  list.innerHTML='';
+  let filtered = tasks.filter((t,i)=>{
+    if(currentFilter==='pending') return !t.done;
+    if(currentFilter==='done') return t.done;
+    return true;
+  });
+  // Keep original index for actions
+  let displayTasks = tasks.map((t,i)=>({...t, orig:i})).filter(t=>{
+    if(currentFilter==='pending') return !t.done;
+    if(currentFilter==='done') return t.done;
+    return true;
+  });
+  displayTasks.forEach(t=>{
+    let li=document.createElement('li');
+    if(t.done) li.className='done';
+    li.innerHTML=`<span>${t.text}</span><button class="done-btn" onclick="toggleTask(${t.orig})">${t.done?'Undo':'✔️'}</button><button class="del-btn" onclick="deleteTask(${t.orig})">🗑️</button>`;
+    list.appendChild(li);
+  });
+  let doneCount = tasks.filter(t=>t.done).length;
+  document.getElementById('countText').innerText = tasks.length===0 ? 'No tasks yet!' : `${doneCount} / ${tasks.length} tasks completed! 🎉`;
+}
+document.getElementById('taskInput').addEventListener('keypress', e=>{ if(e.key==='Enter') addTask(); });
+render();
+</script>
+</body>
+</html>
